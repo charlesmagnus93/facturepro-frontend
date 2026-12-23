@@ -19,7 +19,7 @@ const SHOWN = 5;
 type Dashboard = {
     clients: number;
     invoices: number;
-    monthly_revenue: [number, number][];
+    monthly_revenue: [string, number][];
 };
 
 export default function DashboardPage() {

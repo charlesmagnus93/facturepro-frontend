@@ -9,21 +9,24 @@ const MONTHS = [
 ];
 
 type Props = {
-    /** Couples [numéro du mois, montant] ; les mois sans encaissement sont absents. */
-    data: [number, number][];
+    /** Couples ["2026-07", montant] ; les mois sans encaissement sont absents. */
+    data: [string, number][];
 };
 
 export default function RevenueChart({ data }: Props) {
     const today = new Date();
     const amounts = new Map(data);
-    const months = MONTHS.slice(0, today.getMonth() + 1).map((month, index) => ({
-        month,
-        revenue: amounts.get(index + 1) ?? 0,
-    }));
+    // Les douze derniers mois, le mois en cours à droite.
+    const months = MONTHS.map((_, index) => {
+        const date = new Date(today.getFullYear(), today.getMonth() - 11 + index, 1);
+        const year = date.getFullYear();
+        const key = `${year}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+        return { key, label: `${MONTHS[date.getMonth()]} ${year}`, revenue: amounts.get(key) ?? 0 };
+    });
 
     return (
         <section className="bg-white border border-rule p-4 sm:p-6">
-            <h2 className="text-lg font-semibold mb-4">Argent reçu par mois en {today.getFullYear()}</h2>
+            <h2 className="text-lg font-semibold mb-4">Argent reçu sur les douze derniers mois</h2>
 
             {data.length === 0 ? (
                 <p className="text-soft">Rien pour le moment. Le premier versement enregistré apparaîtra ici.</p>
@@ -33,7 +36,7 @@ export default function RevenueChart({ data }: Props) {
                         <ResponsiveContainer width="100%" height={200}>
                             <BarChart data={months} accessibilityLayer={false} margin={{ left: 0, right: 0 }}>
                                 <CartesianGrid stroke="#cbd3cd" vertical={false} />
-                                <XAxis dataKey="month" stroke="#56625c" fontSize={12} tickLine={false} />
+                                <XAxis dataKey="label" tickFormatter={(label: string) => label.split(" ")[0]} stroke="#56625c" fontSize={12} tickLine={false} />
                                 <YAxis
                                     stroke="#56625c"
                                     fontSize={12}
@@ -53,8 +56,8 @@ export default function RevenueChart({ data }: Props) {
                         </ResponsiveContainer>
                     </div>
                     <ul className="sr-only">
-                        {months.map(({ month, revenue }) => (
-                            <li key={month}>{month} : {formatAmount(revenue)}</li>
+                        {months.map(({ key, label, revenue }) => (
+                            <li key={key}>{label} : {formatAmount(revenue)}</li>
                         ))}
                     </ul>
                 </>
