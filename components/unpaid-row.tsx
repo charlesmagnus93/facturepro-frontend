@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Invoice } from "@/types/invoice";
 import { formatAmount, formatDate } from "@/lib/format";
+import DueDateForm from "@/components/due-date-form";
 import { reminderMessage, whatsappLink } from "@/lib/reminder";
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 
 export default function UnpaidRow({ invoice }: Props) {
     const [copyLabel, setCopyLabel] = useState("Copier le message");
+    const [editingDueDate, setEditingDueDate] = useState(false);
     const link = whatsappLink(invoice);
 
     async function copyMessage() {
@@ -29,6 +31,16 @@ export default function UnpaidRow({ invoice }: Props) {
                     Facture n° {invoice.invoice_number}
                     {invoice.client.phone && ` · ${invoice.client.phone}`}
                 </p>
+                {editingDueDate ? (
+                    <DueDateForm invoice={invoice} onClose={() => setEditingDueDate(false)} />
+                ) : (
+                    <button
+                        onClick={() => setEditingDueDate(true)}
+                        className="print:hidden mt-1 text-sm text-blue-600 hover:text-blue-700"
+                    >
+                        {invoice.due_date ? "Modifier l'échéance" : "Fixer l'échéance"}
+                    </button>
+                )}
             </div>
 
             <div className="md:text-right print:text-right">

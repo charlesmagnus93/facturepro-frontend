@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { formatAmount } from "@/lib/format";
 import { api } from "@/services/api";
 import { useAuth } from "@/hooks/use-auth";
 import RevenueChart from "@/components/revenue-chart";
@@ -44,8 +45,8 @@ export default function DashboardPage() {
     const kpis = [
         { label: "Clients", value: data.clients, color: "text-blue-700" },
         { label: "Factures", value: data.invoices, color: "text-purple-700" },
-        { label: "Total Facturé", value: `${data.total_invoiced?.toLocaleString()} FCFA`, color: "text-amber-700" },
-        { label: "Total Payé", value: `${data.total_paid?.toLocaleString()} FCFA`, color: "text-green-700" },
+        { label: "Total Facturé", value: formatAmount(data.total_invoiced ?? 0), color: "text-amber-700" },
+        { label: "Total Payé", value: formatAmount(data.total_paid ?? 0), color: "text-green-700" },
     ];
 
     return (

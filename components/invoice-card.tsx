@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Invoice } from "@/types/invoice";
 import StatusBadge from "./status-badge";
-import { formatDate } from "@/lib/format";
+import { formatAmount, formatDate } from "@/lib/format";
 import { api, getErrorMessage } from "@/services/api";
 
 type Props = {
@@ -45,12 +45,12 @@ export default function InvoiceCard({ invoice }: Props) {
             </div>
 
             <p className="text-2xl font-bold text-gray-900 mb-1">
-                {invoice.total_amount?.toLocaleString()} <span className="text-sm font-normal text-gray-500">FCFA</span>
+                {invoice.total_amount.toLocaleString("fr-FR")} <span className="text-sm font-normal text-gray-500">FCFA</span>
             </p>
 
             {(invoice.amount_paid ?? 0) > 0 && invoice.status !== "paid" && (
                 <p className="text-xs text-gray-500">
-                    Payé: {invoice.amount_paid?.toLocaleString()} FCFA
+                    Payé: {formatAmount(invoice.amount_paid ?? 0)}
                 </p>
             )}
 

@@ -181,7 +181,7 @@ export default function InvoiceForm({ onCreated }: Props) {
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-gray-100">
                 <p className="text-xl font-bold text-gray-900">
-                    Total: {total.toLocaleString()} <span className="text-sm font-normal text-gray-500">FCFA</span>
+                    Total: {total.toLocaleString("fr-FR")} <span className="text-sm font-normal text-gray-500">FCFA</span>
                 </p>
 
                 <button
