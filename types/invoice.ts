@@ -15,5 +15,15 @@ export type Invoice = {
 
     amount_paid?: number;
 
+    remaining: number;
+
+    issue_date: string;
+
+    due_date: string | null;
+
+    days_late: number;
+
+    client: { id: number; name: string; phone: string | null };
+
     status: string;
 };

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Invoice } from "@/types/invoice";
 import StatusBadge from "./status-badge";
+import { formatDate } from "@/lib/format";
 import { api, getErrorMessage } from "@/services/api";
 
 type Props = {
@@ -36,7 +37,10 @@ export default function InvoiceCard({ invoice }: Props) {
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition">
             <div className="flex items-start justify-between mb-3">
-                <h3 className="font-semibold text-gray-900">{invoice.invoice_number}</h3>
+                <div>
+                    <h3 className="font-semibold text-gray-900">{invoice.invoice_number}</h3>
+                    <p className="text-sm text-gray-500">{invoice.client.name}</p>
+                </div>
                 <StatusBadge status={invoice.status} />
             </div>
 
@@ -47,6 +51,13 @@ export default function InvoiceCard({ invoice }: Props) {
             {(invoice.amount_paid ?? 0) > 0 && invoice.status !== "paid" && (
                 <p className="text-xs text-gray-500">
                     Payé: {invoice.amount_paid?.toLocaleString()} FCFA
+                </p>
+            )}
+
+            {invoice.due_date && invoice.status !== "paid" && (
+                <p className={`text-xs ${invoice.days_late > 0 ? "text-red-600 font-medium" : "text-gray-500"}`}>
+                    Échéance {formatDate(invoice.due_date)}
+                    {invoice.days_late > 0 && ` · ${invoice.days_late} j de retard`}
                 </p>
             )}
 

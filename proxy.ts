@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = ["/dashboard", "/clients", "/invoices"];
+const protectedRoutes = ["/dashboard", "/clients", "/invoices", "/unpaid", "/company"];
 const publicRoutes = ["/login", "/register"];
 
 export function proxy(request: NextRequest) {

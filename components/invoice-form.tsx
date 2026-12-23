@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "@/services/api";
+import { api, getErrorMessage } from "@/services/api";
 import InvoiceItemRow from "./invoice-item-row";
 
 type Client = {
@@ -25,6 +25,9 @@ export default function InvoiceForm({ onCreated }: Props) {
 
     const [clientId, setClientId] = useState<number>();
     const [items, setItems] = useState([{ description: "", quantity: 1, unit_price: 0 }]);
+    const [invoiceNumber, setInvoiceNumber] = useState("");
+    const [issueDate, setIssueDate] = useState("");
+    const [dueDate, setDueDate] = useState("");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
@@ -63,15 +66,31 @@ export default function InvoiceForm({ onCreated }: Props) {
             return;
         }
 
+        const today = new Date().toISOString().slice(0, 10);
+
+        if (dueDate && dueDate < (issueDate || today)) {
+            setError("L'échéance ne peut pas précéder la date de la facture");
+            return;
+        }
+
         setSubmitting(true);
 
         try {
-            await api.post("/invoices", { client_id: clientId, items });
+            await api.post("/invoices", {
+                client_id: clientId,
+                items,
+                invoice_number: invoiceNumber.trim() || undefined,
+                issue_date: issueDate || undefined,
+                due_date: dueDate || undefined,
+            });
             setItems([{ description: "", quantity: 1, unit_price: 0 }]);
             setClientId(undefined);
+            setInvoiceNumber("");
+            setIssueDate("");
+            setDueDate("");
             onCreated();
-        } catch {
-            setError("Erreur lors de la création de la facture");
+        } catch (err) {
+            setError(getErrorMessage(err, "Erreur lors de la création de la facture"));
         } finally {
             setSubmitting(false);
         }
@@ -101,6 +120,41 @@ export default function InvoiceForm({ onCreated }: Props) {
                         </option>
                     ))}
                 </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                <div>
+                    <label htmlFor="invoice_number" className="block text-sm font-medium text-gray-700 mb-1">Numéro</label>
+                    <input
+                        id="invoice_number"
+                        type="text"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
+                        maxLength={50}
+                        placeholder="Automatique si vide"
+                        value={invoiceNumber}
+                        onChange={(e) => setInvoiceNumber(e.target.value)}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="issue_date" className="block text-sm font-medium text-gray-700 mb-1">Date de la facture (aujourd&apos;hui si vide)</label>
+                    <input
+                        id="issue_date"
+                        type="date"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
+                        value={issueDate}
+                        onChange={(e) => setIssueDate(e.target.value)}
+                    />
+                </div>
+                <div>
+                    <label htmlFor="due_date" className="block text-sm font-medium text-gray-700 mb-1">Échéance</label>
+                    <input
+                        id="due_date"
+                        type="date"
+                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
+                        value={dueDate}
+                        onChange={(e) => setDueDate(e.target.value)}
+                    />
+                </div>
             </div>
 
             <div className="mb-4">

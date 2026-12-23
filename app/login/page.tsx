@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/services/api";
 import { useAuthStore } from "@/store/auth-store";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -92,6 +93,10 @@ export default function LoginPage() {
                             {loading ? "Connexion..." : "Se connecter"}
                         </button>
                     </form>
+
+                    <p className="text-sm text-gray-500 text-center mt-6">
+                        Pas encore de compte ? <Link href="/register" className="text-blue-600 font-medium">Créer un compte</Link>
+                    </p>
                 </div>
             </div>
         </div>
