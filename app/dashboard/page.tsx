@@ -18,12 +18,12 @@ export default function DashboardPage() {
 
     if (isLoading) {
         return (
-            <div className="max-w-7xl mx-auto px-6 py-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
                 <div className="animate-pulse space-y-6">
                     <div className="h-8 bg-gray-200 rounded w-48"></div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         {[...Array(4)].map((_, i) => (
-                            <div key={i} className="h-28 bg-gray-200 rounded-xl"></div>
+                            <div key={i} className="h-24 bg-gray-200 rounded-xl"></div>
                         ))}
                     </div>
                 </div>
@@ -33,8 +33,8 @@ export default function DashboardPage() {
 
     if (error) {
         return (
-            <div className="max-w-7xl mx-auto px-6 py-10">
-                <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-lg">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
                     Impossible de charger le dashboard
                 </div>
             </div>
@@ -42,31 +42,31 @@ export default function DashboardPage() {
     }
 
     const kpis = [
-        { label: "Clients", value: data.clients, color: "bg-blue-50 text-blue-700" },
-        { label: "Factures", value: data.invoices, color: "bg-purple-50 text-purple-700" },
-        { label: "Total Facturé", value: `${data.total_invoiced?.toLocaleString()} FCFA`, color: "bg-amber-50 text-amber-700" },
-        { label: "Total Payé", value: `${data.total_paid?.toLocaleString()} FCFA`, color: "bg-green-50 text-green-700" },
+        { label: "Clients", value: data.clients, color: "text-blue-700" },
+        { label: "Factures", value: data.invoices, color: "text-purple-700" },
+        { label: "Total Facturé", value: `${data.total_invoiced?.toLocaleString()} FCFA`, color: "text-amber-700" },
+        { label: "Total Payé", value: `${data.total_paid?.toLocaleString()} FCFA`, color: "text-green-700" },
     ];
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-10">
-            <h1 className="text-2xl font-bold text-gray-900 mb-8">Dashboard</h1>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6 sm:mb-8">Dashboard</h1>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8 sm:mb-10">
                 {kpis.map((kpi) => (
                     <div
                         key={kpi.label}
-                        className="bg-white rounded-xl border border-gray-100 shadow-sm p-6"
+                        className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-6"
                     >
-                        <p className="text-sm font-medium text-gray-500 mb-1">{kpi.label}</p>
-                        <p className={`text-2xl font-bold ${kpi.color.split(" ")[1]}`}>
+                        <p className="text-xs sm:text-sm font-medium text-gray-500 mb-1">{kpi.label}</p>
+                        <p className={`text-lg sm:text-2xl font-bold ${kpi.color}`}>
                             {kpi.value}
                         </p>
                     </div>
                 ))}
             </div>
 
-            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-6">
                 <RevenueChart data={data.monthly_revenue} />
             </div>
         </div>

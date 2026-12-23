@@ -23,12 +23,12 @@ export default function InvoicesPage() {
     });
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-10">
-            <div className="flex items-center justify-between mb-8">
-                <h1 className="text-2xl font-bold text-gray-900">Factures</h1>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Factures</h1>
                 <button
                     onClick={() => setShowForm(!showForm)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition w-full sm:w-auto"
                 >
                     {showForm ? "Fermer" : "+ Nouvelle Facture"}
                 </button>
@@ -44,17 +44,17 @@ export default function InvoicesPage() {
             )}
 
             {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {[...Array(6)].map((_, i) => (
-                        <div key={i} className="h-48 bg-gray-100 rounded-xl animate-pulse"></div>
+                        <div key={i} className="h-44 bg-gray-100 rounded-xl animate-pulse"></div>
                     ))}
                 </div>
             ) : invoices.length === 0 ? (
-                <div className="text-center py-16 text-gray-500">
+                <div className="text-center py-12 sm:py-16 text-gray-500 text-sm">
                     Aucune facture pour le moment
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {invoices.map((invoice) => (
                         <InvoiceCard key={invoice.id} invoice={invoice} />
                     ))}

@@ -6,6 +6,12 @@ type Props = {
 };
 
 export default function ClientCard({ client, onDelete }: Props) {
+    function handleDelete() {
+        if (window.confirm(`Supprimer le client "${client.name}" ? Cette action est irréversible.`)) {
+            onDelete(client.id);
+        }
+    }
+
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 hover:shadow-md transition">
             <div className="flex items-start justify-between">
@@ -23,7 +29,7 @@ export default function ClientCard({ client, onDelete }: Props) {
                 </div>
 
                 <button
-                    onClick={() => onDelete(client.id)}
+                    onClick={handleDelete}
                     className="text-gray-400 hover:text-red-500 transition text-sm"
                     title="Supprimer"
                 >

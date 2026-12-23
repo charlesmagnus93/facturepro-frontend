@@ -78,7 +78,7 @@ export default function InvoiceForm({ onCreated }: Props) {
     }
 
     return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 mb-8">
+        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
             <h2 className="text-lg font-semibold text-gray-900 mb-5">Nouvelle Facture</h2>
 
             {error && (
@@ -90,7 +90,7 @@ export default function InvoiceForm({ onCreated }: Props) {
             <div className="mb-5">
                 <label className="block text-sm font-medium text-gray-700 mb-1">Client *</label>
                 <select
-                    className="w-full max-w-sm px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                    className="w-full sm:max-w-sm px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
                     value={clientId ?? ""}
                     onChange={(e) => setClientId(Number(e.target.value) || undefined)}
                 >
@@ -125,7 +125,7 @@ export default function InvoiceForm({ onCreated }: Props) {
                 + Ajouter une ligne
             </button>
 
-            <div className="flex items-center justify-between pt-5 border-t border-gray-100">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-5 border-t border-gray-100">
                 <p className="text-xl font-bold text-gray-900">
                     Total: {total.toLocaleString()} <span className="text-sm font-normal text-gray-500">FCFA</span>
                 </p>
@@ -133,7 +133,7 @@ export default function InvoiceForm({ onCreated }: Props) {
                 <button
                     onClick={createInvoice}
                     disabled={submitting}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition disabled:opacity-50"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition disabled:opacity-50 w-full sm:w-auto"
                 >
                     {submitting ? "Création..." : "Créer la facture"}
                 </button>
