@@ -19,3 +19,9 @@ api.interceptors.request.use((config) => {
 
     return config;
 });
+
+/** Message renvoyé par l'API, ou `fallback` si elle n'en fournit pas de lisible. */
+export function getErrorMessage(error: unknown, fallback: string): string {
+    const detail = axios.isAxiosError(error) ? error.response?.data?.detail : undefined;
+    return typeof detail === "string" ? detail : fallback;
+}

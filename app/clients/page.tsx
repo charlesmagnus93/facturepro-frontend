@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/services/api";
+import { api, getErrorMessage } from "@/services/api";
 import { Client } from "@/types/client";
 import { useAuth } from "@/hooks/use-auth";
 import ClientCard from "@/components/client-card";
@@ -29,6 +29,10 @@ export default function ClientsPage() {
             queryClient.invalidateQueries({ queryKey: ["clients"] });
         },
     });
+
+    const deleteError = deleteMutation.error
+        ? getErrorMessage(deleteMutation.error, "Impossible de supprimer ce client")
+        : "";
 
     const filteredClients = clients.filter((client) =>
         client.name.toLowerCase().includes(search.toLowerCase())
@@ -63,6 +67,12 @@ export default function ClientsPage() {
                     onChange={(e) => setSearch(e.target.value)}
                 />
             </div>
+
+            {deleteError && (
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
+                    {deleteError}
+                </div>
+            )}
 
             {isLoading ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

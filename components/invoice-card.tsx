@@ -1,16 +1,24 @@
+import { useState } from "react";
 import { Invoice } from "@/types/invoice";
 import StatusBadge from "./status-badge";
-import { api } from "@/services/api";
+import { api, getErrorMessage } from "@/services/api";
 
 type Props = {
     invoice: Invoice;
 };
 
 export default function InvoiceCard({ invoice }: Props) {
+    const [error, setError] = useState("");
+
     async function markAsPaid() {
+        setError("");
         const remaining = invoice.total_amount - (invoice.amount_paid || 0);
-        await api.post(`/invoices/${invoice.id}/pay`, { amount: remaining });
-        window.location.reload();
+        try {
+            await api.post(`/invoices/${invoice.id}/pay`, { amount: remaining });
+            window.location.reload();
+        } catch (err) {
+            setError(getErrorMessage(err, "Impossible d'enregistrer le paiement"));
+        }
     }
 
     async function downloadPdf() {
@@ -40,6 +48,10 @@ export default function InvoiceCard({ invoice }: Props) {
                 <p className="text-xs text-gray-500">
                     Payé: {invoice.amount_paid?.toLocaleString()} FCFA
                 </p>
+            )}
+
+            {error && (
+                <p role="alert" className="text-xs text-red-600 mt-2">{error}</p>
             )}
 
             <div className="flex gap-2 mt-4 pt-4 border-t border-gray-50">

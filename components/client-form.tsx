@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api } from "@/services/api";
+import { api, getErrorMessage } from "@/services/api";
 
 const clientSchema = z.object({
     name: z.string().min(1, "Le nom est requis"),
@@ -23,13 +23,20 @@ export default function ClientForm({ onCreated }: Props) {
         register,
         handleSubmit,
         reset,
+        setError,
         formState: { errors, isSubmitting },
     } = useForm<ClientFormData>({
         resolver: zodResolver(clientSchema),
     });
 
     async function onSubmit(data: ClientFormData) {
-        await api.post("/clients", data);
+        try {
+            // L'API refuse une adresse email vide : on ne l'envoie pas.
+            await api.post("/clients", { ...data, email: data.email || undefined });
+        } catch (err) {
+            setError("root", { message: getErrorMessage(err, "Impossible d'ajouter ce client") });
+            return;
+        }
         reset();
         onCreated();
     }
@@ -37,6 +44,12 @@ export default function ClientForm({ onCreated }: Props) {
     return (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
             <h2 className="text-lg font-semibold text-gray-900 mb-5">Nouveau Client</h2>
+
+            {errors.root && (
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5 text-sm">
+                    {errors.root.message}
+                </div>
+            )}
 
             <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
