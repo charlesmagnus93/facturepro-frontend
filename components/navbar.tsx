@@ -38,7 +38,7 @@ export default function Navbar() {
         { href: "/clients", label: "Clients" },
         { href: "/invoices", label: "Factures" },
         { href: "/unpaid", label: "Impayés" },
-        { href: "/company", label: "Mon entreprise" },
+        { href: "/company", label: "En-tête" },
     ];
 
     return (

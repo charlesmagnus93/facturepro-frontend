@@ -8,16 +8,17 @@ import CompanyForm, { Company } from "@/components/company-form";
 export default function CompanyPage() {
     useAuth();
 
-    const { data, isLoading, error } = useQuery<Company>({
+    const { data, isLoading, error } = useQuery<Company & { full_name: string }>({
         queryKey: ["me"],
         queryFn: async () => (await api.get("/users/me")).data,
     });
 
     return (
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Mon entreprise</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900">En-tête des factures</h1>
             <p className="text-sm text-gray-500 mt-1 mb-6 sm:mb-8">
-                Ces informations apparaissent en haut de vos factures.
+                Indiquez l&apos;entreprise qui envoie les factures et reçoit l&apos;argent, pas le client qui paie.
+                Tous les champs sont facultatifs.
             </p>
 
             {isLoading && <div className="h-64 bg-gray-100 rounded-xl animate-pulse"></div>}
@@ -26,7 +27,7 @@ export default function CompanyPage() {
                     Impossible de charger votre entreprise
                 </div>
             )}
-            {data && <CompanyForm company={data} />}
+            {data && <CompanyForm company={data} accountName={data.full_name} />}
         </div>
     );
 }
