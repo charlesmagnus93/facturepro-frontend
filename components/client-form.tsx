@@ -1,109 +1,105 @@
 "use client";
 
+import { useId } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import Button from "@/components/button";
+import Field from "@/components/field";
 import { api, getErrorMessage } from "@/services/api";
+import { useNoticeStore } from "@/store/notice-store";
+import { Client } from "@/types/client";
 
 const clientSchema = z.object({
-    name: z.string().min(1, "Le nom est requis"),
-    phone: z.string().optional(),
-    email: z.email("Email invalide").optional().or(z.literal("")),
-    address: z.string().optional(),
+    name: z.string().trim().min(1, "Indiquez le nom du client."),
+    phone: z.string().trim(),
+    email: z.email("Cette adresse email n'est pas valide.").or(z.literal("")),
+    address: z.string().trim(),
 });
 
 type ClientFormData = z.infer<typeof clientSchema>;
 
+const fields = [
+    { name: "name", label: "Nom", type: "text", hint: undefined },
+    { name: "phone", label: "Numéro WhatsApp", type: "tel", hint: "Il sert à préparer les relances." },
+    { name: "email", label: "Email (facultatif)", type: "email", hint: undefined },
+    { name: "address", label: "Adresse (facultatif)", type: "text", hint: undefined },
+] as const;
+
 type Props = {
-    onCreated: () => void;
+    /** Client à modifier ; sans lui, le formulaire en ajoute un. */
+    client?: Client;
+    onSaved: (client: Client) => void;
+    onClose?: () => void;
 };
 
-export default function ClientForm({ onCreated }: Props) {
+export default function ClientForm({ client, onSaved, onClose }: Props) {
+    const formId = useId();
+    const queryClient = useQueryClient();
+    const showNotice = useNoticeStore((state) => state.show);
     const {
         register,
         handleSubmit,
-        reset,
         setError,
         formState: { errors, isSubmitting },
     } = useForm<ClientFormData>({
         resolver: zodResolver(clientSchema),
+        defaultValues: {
+            name: client?.name ?? "",
+            phone: client?.phone ?? "",
+            email: client?.email ?? "",
+            address: client?.address ?? "",
+        },
     });
 
     async function onSubmit(data: ClientFormData) {
+        // L'API refuse une adresse email vide : on envoie null.
+        const payload = { ...data, email: data.email || null };
+
         try {
-            // L'API refuse une adresse email vide : on ne l'envoie pas.
-            await api.post("/clients", { ...data, email: data.email || undefined });
+            const { data: saved } = client
+                ? await api.put<Client>(`/clients/${client.id}`, payload)
+                : await api.post<Client>("/clients/", payload);
+
+            // Attendu, pour que le nouveau client soit déjà dans la liste.
+            await queryClient.invalidateQueries({ queryKey: ["clients"] });
+            queryClient.invalidateQueries({ queryKey: ["invoices"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+            showNotice(client ? "Client modifié." : `${saved.name} ajouté aux clients.`);
+            onSaved(saved);
         } catch (err) {
-            setError("root", { message: getErrorMessage(err, "Impossible d'ajouter ce client") });
-            return;
+            setError("root", { message: getErrorMessage(err, "Impossible d'enregistrer ce client.") });
         }
-        reset();
-        onCreated();
     }
 
     return (
-        <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 sm:p-6 mb-6 sm:mb-8">
-            <h2 className="text-lg font-semibold text-gray-900 mb-5">Nouveau Client</h2>
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+            {fields.map(({ name, label, type, hint }) => {
+                const id = `${formId}_${name}`;
+                const error = errors[name]?.message;
+                return (
+                    <Field key={name} id={id} label={label} hint={hint} error={error}>
+                        <input
+                            id={id}
+                            type={type}
+                            className="field"
+                            aria-invalid={Boolean(error)}
+                            aria-describedby={error ? `${id}_error` : undefined}
+                            {...register(name)}
+                        />
+                    </Field>
+                );
+            })}
 
-            {errors.root && (
-                <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-5 text-sm">
-                    {errors.root.message}
-                </div>
-            )}
+            {errors.root && <p role="alert" className="sm:col-span-2 text-late">{errors.root.message}</p>}
 
-            <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Nom *</label>
-                    <input
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
-                        placeholder="Nom du client"
-                        {...register("name")}
-                    />
-                    {errors.name && (
-                        <p className="text-red-500 text-xs mt-1">{errors.name.message}</p>
-                    )}
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Téléphone</label>
-                    <input
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
-                        placeholder="+228 90 00 00 00"
-                        {...register("phone")}
-                    />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
-                        placeholder="client@email.com"
-                        {...register("email")}
-                    />
-                    {errors.email && (
-                        <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>
-                    )}
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Adresse</label>
-                    <input
-                        className="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
-                        placeholder="Adresse"
-                        {...register("address")}
-                    />
-                </div>
-
-                <div className="sm:col-span-2 flex justify-end pt-2">
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition disabled:opacity-50 w-full sm:w-auto"
-                    >
-                        {isSubmitting ? "Ajout..." : "Ajouter le client"}
-                    </button>
-                </div>
-            </form>
-        </div>
+            <div className="sm:col-span-2 flex flex-wrap gap-4">
+                <Button type="submit" disabled={isSubmitting}>
+                    {client ? "Enregistrer le client" : "Ajouter le client"}
+                </Button>
+                {onClose && <Button variant="quiet" onClick={onClose}>Fermer</Button>}
+            </div>
+        </form>
     );
 }

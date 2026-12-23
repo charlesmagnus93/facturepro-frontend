@@ -1,6 +1,9 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import Button from "@/components/button";
+import Field from "@/components/field";
+import { useRefreshInvoices } from "@/hooks/use-refresh-invoices";
 import { api, getErrorMessage } from "@/services/api";
+import { useNoticeStore } from "@/store/notice-store";
 import { Invoice } from "@/types/invoice";
 
 type Props = {
@@ -9,7 +12,8 @@ type Props = {
 };
 
 export default function DueDateForm({ invoice, onClose }: Props) {
-    const queryClient = useQueryClient();
+    const refreshInvoices = useRefreshInvoices();
+    const showNotice = useNoticeStore((state) => state.show);
     const [dueDate, setDueDate] = useState(invoice.due_date ?? "");
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
@@ -22,36 +26,36 @@ export default function DueDateForm({ invoice, onClose }: Props) {
 
         try {
             await api.patch(`/invoices/${invoice.id}/due-date`, { due_date: dueDate || null });
-            queryClient.invalidateQueries({ queryKey: ["invoices"] });
-            onClose();
         } catch (err) {
-            setError(getErrorMessage(err, "Impossible de modifier l'échéance"));
+            setError(getErrorMessage(err, "Impossible de modifier l'échéance."));
             setSaving(false);
+            return;
         }
+
+        showNotice(dueDate ? "Échéance enregistrée." : "Échéance retirée.");
+        refreshInvoices();
+        onClose();
     }
 
     return (
-        <form onSubmit={handleSubmit} className="print:hidden mt-3 flex flex-wrap items-center gap-2">
-            <label htmlFor={inputId} className="text-sm text-gray-700">Échéance</label>
-            <input
-                id={inputId}
-                type="date"
-                min={invoice.issue_date}
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="px-3 py-1.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-sm"
-            />
-            <button
-                type="submit"
-                disabled={saving}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition disabled:opacity-50"
-            >
-                Enregistrer
-            </button>
-            <button type="button" onClick={onClose} className="text-sm text-gray-500 hover:text-gray-700 px-2 py-2">
-                Annuler
-            </button>
-            {error && <p role="alert" className="w-full text-sm text-red-600">{error}</p>}
+        <form onSubmit={handleSubmit} className="mt-2 mb-3 p-4 bg-paper max-w-3xl space-y-4">
+            <Field id={inputId} label="À payer avant le" hint="Laissez vide pour retirer l'échéance." error={error} className="sm:max-w-56">
+                <input
+                    id={inputId}
+                    type="date"
+                    autoFocus
+                    min={invoice.issue_date}
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${inputId}_error` : undefined}
+                    className="field"
+                />
+            </Field>
+            <div className="flex gap-4">
+                <Button type="submit" disabled={saving}>Enregistrer l&apos;échéance</Button>
+                <Button variant="quiet" onClick={onClose}>Fermer</Button>
+            </div>
         </form>
     );
 }

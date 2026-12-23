@@ -3,15 +3,17 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AuthLayout from "@/components/auth-layout";
+import Button, { buttonClass } from "@/components/button";
+import Field from "@/components/field";
 import { api, getErrorMessage } from "@/services/api";
+import { useNoticeStore } from "@/store/notice-store";
 
 const MIN_PASSWORD_LENGTH = 6;
 
-const inputClass =
-    "w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition";
-
 export default function RegisterPage() {
     const router = useRouter();
+    const showNotice = useNoticeStore((state) => state.show);
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
     const [password, setPassword] = useState("");
@@ -25,55 +27,34 @@ export default function RegisterPage() {
 
         try {
             await api.post("/auth/register", { full_name: fullName, phone, password });
+            showNotice("Compte créé. Vous pouvez vous connecter.");
             router.push("/login");
         } catch (err) {
-            setError(getErrorMessage(err, "Impossible de créer le compte"));
-        } finally {
+            setError(getErrorMessage(err, "Impossible de créer le compte."));
             setLoading(false);
         }
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4">
-            <div className="w-full max-w-md bg-white rounded-2xl shadow-lg border border-gray-100 p-8">
-                <h1 className="text-2xl font-bold text-gray-900 text-center">Créer un compte</h1>
-                <p className="text-gray-500 mt-2 mb-8 text-center">Un compte par entreprise suivie</p>
-
-                {error && (
-                    <div role="alert" className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleRegister} className="space-y-5">
-                    <div>
-                        <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-1.5">Nom</label>
-                        <input id="full_name" required className={inputClass} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-                    </div>
-                    <div>
-                        <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">Téléphone</label>
-                        <input id="phone" type="tel" required className={inputClass} placeholder="90 00 00 00" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                    </div>
-                    <div>
-                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1.5">
-                            Mot de passe ({MIN_PASSWORD_LENGTH} caractères minimum)
-                        </label>
-                        <input id="password" type="password" required minLength={MIN_PASSWORD_LENGTH} className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition disabled:opacity-50"
-                    >
-                        {loading ? "Création..." : "Créer le compte"}
-                    </button>
-                </form>
-
-                <p className="text-sm text-gray-500 text-center mt-6">
-                    Déjà un compte ? <Link href="/login" className="text-blue-600 font-medium">Se connecter</Link>
-                </p>
-            </div>
-        </div>
+        <AuthLayout title="Créer un compte">
+            <form onSubmit={handleRegister} className="space-y-5">
+                <Field id="full_name" label="Votre nom" hint="Un compte correspond à une seule entreprise.">
+                    <input id="full_name" autoComplete="name" required className="field" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </Field>
+                <Field id="phone" label="Téléphone">
+                    <input id="phone" type="tel" autoComplete="tel" required className="field" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </Field>
+                <Field id="password" label="Mot de passe" hint={`${MIN_PASSWORD_LENGTH} caractères au minimum.`}>
+                    <input id="password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} className="field" value={password} onChange={(e) => setPassword(e.target.value)} />
+                </Field>
+                {error && <p role="alert" className="text-late">{error}</p>}
+                <Button type="submit" disabled={loading} className="w-full">
+                    {loading ? "Création…" : "Créer le compte"}
+                </Button>
+            </form>
+            <p className="mt-6 text-soft">
+                Déjà un compte ? <Link href="/login" className={buttonClass("quiet")}>Se connecter</Link>
+            </p>
+        </AuthLayout>
     );
 }

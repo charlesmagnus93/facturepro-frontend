@@ -1,25 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { useSenderName, useUnpaidInvoices } from "@/hooks/queries";
+import { isLate } from "@/lib/invoices";
 import { getQueryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/auth-store";
 
+const links = [
+    { href: "/dashboard", label: "Accueil", icon: "M3 11l9-7 9 7v9H3zM9 20v-6h6v6" },
+    { href: "/unpaid", label: "Impayés", icon: "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z" },
+    { href: "/invoices", label: "Factures", icon: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" },
+    { href: "/clients", label: "Clients", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6" },
+    { href: "/company", label: "En-tête", icon: "M4 4h16v16H4zM4 10h16M7 7h5" },
+];
+
+const noSubscription = () => () => {};
+
 export default function Navbar() {
+    const { token } = useAuthStore();
+    // Le jeton est dans le navigateur : rien à afficher pendant le rendu serveur.
+    const isLoggedIn = useSyncExternalStore(
+        noSubscription,
+        () => Boolean(token || localStorage.getItem("access_token")),
+        () => false
+    );
+
+    return isLoggedIn ? <LoggedInNavbar /> : null;
+}
+
+function LoggedInNavbar() {
     const router = useRouter();
     const pathname = usePathname();
-    const { token, logout } = useAuthStore();
-    const [mounted, setMounted] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    useEffect(() => {
-        setMenuOpen(false);
-    }, [pathname]);
+    const logout = useAuthStore((state) => state.logout);
+    const sender = useSenderName();
+    const { data: unpaid = [] } = useUnpaidInvoices();
+    const lateCount = unpaid.filter(isLate).length;
 
     function handleLogout() {
         logout();
@@ -28,95 +45,64 @@ export default function Navbar() {
         router.push("/login");
     }
 
-    if (!mounted) return null;
+    const isCurrent = (href: string) => pathname.startsWith(href) || (pathname === "/" && href === "/dashboard");
 
-    const isLoggedIn = token || localStorage.getItem("access_token");
-    if (!isLoggedIn) return null;
-
-    const links = [
-        { href: "/dashboard", label: "Dashboard" },
-        { href: "/clients", label: "Clients" },
-        { href: "/invoices", label: "Factures" },
-        { href: "/unpaid", label: "Impayés" },
-        { href: "/company", label: "En-tête" },
-    ];
+    const lateBadge = lateCount > 0 && (
+        <span className="bg-late text-white text-xs font-semibold rounded-sm px-1.5 leading-5">
+            {lateCount}
+            <span className="sr-only"> en retard</span>
+        </span>
+    );
 
     return (
-        <nav className="print:hidden bg-white border-b border-gray-200 sticky top-0 z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6">
-                <div className="flex items-center justify-between h-14 sm:h-16">
-                    <Link href="/dashboard" className="text-lg sm:text-xl font-bold text-blue-600">
-                        FacturePro
-                    </Link>
+        <header className="print:hidden bg-brand text-white sticky top-0 z-40">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-6 min-h-14">
+                <Link href="/dashboard" className="font-display text-lg font-bold tracking-tight outline-white">
+                    FacturePro
+                </Link>
 
-                    {/* Desktop nav */}
-                    <div className="hidden md:flex items-center gap-1">
-                        {links.map((link) => (
-                            <Link
-                                key={link.href}
-                                href={link.href}
-                                className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-                                    pathname === link.href
-                                        ? "bg-blue-50 text-blue-700"
-                                        : "text-gray-600 hover:text-gray-900 hover:bg-gray-50"
-                                }`}
-                            >
-                                {link.label}
-                            </Link>
-                        ))}
-                    </div>
-
-                    <div className="hidden md:block">
-                        <button
-                            onClick={handleLogout}
-                            className="text-sm text-gray-500 hover:text-red-600 font-medium transition"
+                <nav aria-label="Principale" className="hidden md:flex self-stretch">
+                    {links.map(({ href, label }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            aria-current={isCurrent(href) ? "page" : undefined}
+                            className={`flex items-center gap-2 px-3 text-sm font-medium border-b-4 border-t-4 border-t-transparent -outline-offset-2 outline-white ${
+                                isCurrent(href) ? "border-b-white" : "border-b-transparent hover:border-b-white/40"
+                            }`}
                         >
-                            Déconnexion
-                        </button>
-                    </div>
+                            {label}
+                            {href === "/unpaid" && lateBadge}
+                        </Link>
+                    ))}
+                </nav>
 
-                    {/* Mobile hamburger */}
-                    <button
-                        onClick={() => setMenuOpen(!menuOpen)}
-                        className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100"
-                    >
-                        {menuOpen ? (
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        ) : (
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        )}
+                <div className="ml-auto flex items-center gap-4 min-w-0 text-sm">
+                    <span className="truncate">{sender}</span>
+                    <button onClick={handleLogout} className="min-h-11 whitespace-nowrap underline underline-offset-4 decoration-white/40 hover:decoration-white outline-white">
+                        Déconnexion
                     </button>
                 </div>
             </div>
 
-            {/* Mobile menu */}
-            {menuOpen && (
-                <div className="md:hidden border-t border-gray-100 bg-white px-4 pb-4 pt-2 space-y-1">
-                    {links.map((link) => (
-                        <Link
-                            key={link.href}
-                            href={link.href}
-                            className={`block px-4 py-2.5 rounded-lg text-sm font-medium ${
-                                pathname === link.href
-                                    ? "bg-blue-50 text-blue-700"
-                                    : "text-gray-600 hover:bg-gray-50"
-                            }`}
-                        >
-                            {link.label}
-                        </Link>
-                    ))}
-                    <button
-                        onClick={handleLogout}
-                        className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50"
+            <nav aria-label="Principale" className="md:hidden fixed inset-x-0 bottom-0 grid grid-cols-5 bg-white text-ink border-t border-rule pb-[env(safe-area-inset-bottom)]">
+                {links.map(({ href, label, icon }) => (
+                    <Link
+                        key={href}
+                        href={href}
+                        aria-current={isCurrent(href) ? "page" : undefined}
+                        className={`relative flex flex-col items-center justify-center gap-1 h-16 text-xs font-medium border-t-4 -outline-offset-2 ${
+                            isCurrent(href) ? "border-brand text-brand" : "border-transparent text-soft"
+                        }`}
                     >
-                        Déconnexion
-                    </button>
-                </div>
-            )}
-        </nav>
+                        <svg aria-hidden viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round">
+                            <path d={icon} />
+                        </svg>
+                        {label}
+                        {href === "/unpaid" && <span className="absolute top-0.5 left-[55%]">{lateBadge}</span>}
+                    </Link>
+                ))}
+            </nav>
+        </header>
     );
 }

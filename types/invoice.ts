@@ -37,6 +37,8 @@ export type Invoice = {
 
     client: { id: number; name: string; phone: string | null };
 
+    items: (InvoiceItem & { id: number; total_price: number })[];
+
     payments: Payment[];
 
     status: string;

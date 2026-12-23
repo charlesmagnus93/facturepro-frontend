@@ -9,25 +9,34 @@ type Props = {
 export default function InvoiceHeaderPreview({ company, accountName }: Props) {
     const lines = [
         company.company_address,
-        company.company_phone && `Tel: ${company.company_phone}`,
+        company.company_phone && `Tél. : ${company.company_phone}`,
         company.company_email,
-        company.company_nif && `NIF: ${company.company_nif}`,
-        company.company_rccm && `RCCM: ${company.company_rccm}`,
+        company.company_nif && `NIF : ${company.company_nif}`,
+        company.company_rccm && `RCCM : ${company.company_rccm}`,
     ].filter(Boolean);
 
     return (
-        <section aria-label="Aperçu de la facture" className="sm:col-span-2 mt-2">
-            <p className="text-sm font-medium text-gray-700 mb-2">Aperçu du haut de la facture</p>
-            <div className="border border-dashed border-gray-300 rounded-lg p-4 flex justify-between gap-4">
-                <div className="min-w-0 break-words">
-                    <p className="font-bold text-blue-800">{company.company_name || accountName}</p>
-                    {lines.map((line) => (
-                        <p key={line} className="text-xs text-gray-500 mt-1">{line}</p>
-                    ))}
+        <section aria-label="Aperçu de la facture">
+            <h2 className="font-semibold mb-2">Aperçu de la facture</h2>
+            <div className="bg-white border border-rule p-6 sm:p-8">
+                <div className="flex justify-between gap-4">
+                    <div className="min-w-0 break-words">
+                        <p className="font-display text-xl font-bold text-brand">{company.company_name || accountName}</p>
+                        {lines.map((line) => (
+                            <p key={line} className="text-sm text-soft mt-0.5">{line}</p>
+                        ))}
+                    </div>
+                    <div className="text-right shrink-0">
+                        <p className="font-display text-xl font-bold">Facture</p>
+                        <p className="text-sm text-soft mt-0.5">N° 0001</p>
+                    </div>
                 </div>
-                <div className="text-right shrink-0">
-                    <p className="font-bold text-gray-900">FACTURE</p>
-                    <p className="text-xs text-gray-500 mt-1">N° 0001</p>
+                {/* Suite de la facture, seulement suggérée. */}
+                <div aria-hidden className="mt-8 space-y-3">
+                    <div className="h-px bg-ink" />
+                    <div className="h-2.5 w-3/4 bg-paper" />
+                    <div className="h-2.5 w-1/2 bg-paper" />
+                    <div className="ledger-rule w-1/2 ml-auto" />
                 </div>
             </div>
         </section>

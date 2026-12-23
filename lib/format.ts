@@ -6,3 +6,10 @@ export function formatAmount(amount: number): string {
 export function formatDate(isoDate: string): string {
     return isoDate.split("-").reverse().join("/");
 }
+
+/** Date du jour, ou dans `offset` jours, au format des champs de date. */
+export function isoDate(offset = 0): string {
+    const date = new Date();
+    date.setDate(date.getDate() + offset);
+    return date.toISOString().slice(0, 10);
+}

@@ -19,5 +19,5 @@ export function useAuth() {
             router.push("/login");
         }
 
-    }, []);
+    }, [router]);
 }
