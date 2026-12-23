@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { getQueryClient } from "@/lib/query-client";
 import { useAuthStore } from "@/store/auth-store";
 
 export default function Navbar() {
@@ -22,6 +23,8 @@ export default function Navbar() {
 
     function handleLogout() {
         logout();
+        // Sans cela, le compte suivant verrait un instant les données de celui-ci.
+        getQueryClient().clear();
         router.push("/login");
     }
 

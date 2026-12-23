@@ -1,7 +1,10 @@
 import { useState } from "react";
-import { Invoice } from "@/types/invoice";
+import { Invoice, Payment } from "@/types/invoice";
 import StatusBadge from "./status-badge";
 import { formatAmount, formatDate } from "@/lib/format";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
+import { useRefreshInvoices } from "@/hooks/use-refresh-invoices";
+import PaymentForm from "@/components/payment-form";
 import { api, getErrorMessage } from "@/services/api";
 
 type Props = {
@@ -10,15 +13,29 @@ type Props = {
 
 export default function InvoiceCard({ invoice }: Props) {
     const [error, setError] = useState("");
+    const [addingPayment, setAddingPayment] = useState(false);
+    const refreshInvoices = useRefreshInvoices();
+    const isOpen = invoice.status !== "paid" && invoice.status !== "cancelled";
 
-    async function markAsPaid() {
+    async function removePayment(payment: Payment) {
+        if (!window.confirm(`Supprimer le versement de ${formatAmount(payment.amount)} ?`)) return;
         setError("");
-        const remaining = invoice.total_amount - (invoice.amount_paid || 0);
         try {
-            await api.post(`/invoices/${invoice.id}/pay`, { amount: remaining });
-            window.location.reload();
+            await api.delete(`/invoices/${invoice.id}/payments/${payment.id}`);
+            refreshInvoices();
         } catch (err) {
-            setError(getErrorMessage(err, "Impossible d'enregistrer le paiement"));
+            setError(getErrorMessage(err, "Impossible de supprimer le versement"));
+        }
+    }
+
+    async function cancelInvoice() {
+        if (!window.confirm(`Annuler la facture ${invoice.invoice_number} ? Cette action est définitive.`)) return;
+        setError("");
+        try {
+            await api.post(`/invoices/${invoice.id}/cancel`);
+            refreshInvoices();
+        } catch (err) {
+            setError(getErrorMessage(err, "Impossible d'annuler la facture"));
         }
     }
 
@@ -48,18 +65,36 @@ export default function InvoiceCard({ invoice }: Props) {
                 {invoice.total_amount.toLocaleString("fr-FR")} <span className="text-sm font-normal text-gray-500">FCFA</span>
             </p>
 
-            {(invoice.amount_paid ?? 0) > 0 && invoice.status !== "paid" && (
+            {invoice.payments.length > 0 && isOpen && (
                 <p className="text-xs text-gray-500">
-                    Payé: {formatAmount(invoice.amount_paid ?? 0)}
+                    Reste à payer : {formatAmount(invoice.remaining)}
                 </p>
             )}
 
-            {invoice.due_date && invoice.status !== "paid" && (
+            {invoice.due_date && isOpen && (
                 <p className={`text-xs ${invoice.days_late > 0 ? "text-red-600 font-medium" : "text-gray-500"}`}>
                     Échéance {formatDate(invoice.due_date)}
                     {invoice.days_late > 0 && ` · ${invoice.days_late} j de retard`}
                 </p>
             )}
+
+            {invoice.payments.length > 0 && (
+                <ul aria-label="Versements" className="mt-3 space-y-1">
+                    {invoice.payments.map((payment) => (
+                        <li key={payment.id} className="flex items-start justify-between gap-2 text-xs text-gray-600">
+                            <span>
+                                {formatDate(payment.paid_on)} · {formatAmount(payment.amount)}
+                                {payment.method && ` · ${PAYMENT_METHODS[payment.method]}`}
+                            </span>
+                            <button onClick={() => removePayment(payment)} className="text-red-600 hover:text-red-700">
+                                Supprimer
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            {addingPayment && <PaymentForm invoice={invoice} onClose={() => setAddingPayment(false)} />}
 
             {error && (
                 <p role="alert" className="text-xs text-red-600 mt-2">{error}</p>
@@ -73,15 +108,24 @@ export default function InvoiceCard({ invoice }: Props) {
                     PDF
                 </button>
 
-                {invoice.status !== "paid" && (
+                {isOpen && !addingPayment && (
                     <button
-                        onClick={markAsPaid}
+                        onClick={() => setAddingPayment(true)}
                         className="flex-1 text-center text-sm font-medium text-green-600 hover:text-green-700 bg-green-50 hover:bg-green-100 py-2 rounded-lg transition"
                     >
-                        Marquer Payée
+                        Ajouter un versement
                     </button>
                 )}
             </div>
+
+            {isOpen && invoice.payments.length === 0 && (
+                <button
+                    onClick={cancelInvoice}
+                    className="mt-3 w-full text-center text-xs text-gray-500 hover:text-red-600 transition"
+                >
+                    Annuler la facture
+                </button>
+            )}
         </div>
     );
 }
