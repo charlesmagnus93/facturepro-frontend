@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "@/components/button";
+import DateInput from "@/components/date-input";
 import Field from "@/components/field";
 import { useRefreshInvoices } from "@/hooks/use-refresh-invoices";
 import { api, getErrorMessage } from "@/services/api";
@@ -40,16 +41,14 @@ export default function DueDateForm({ invoice, onClose }: Props) {
     return (
         <form onSubmit={handleSubmit} className="mt-2 mb-3 p-4 bg-paper max-w-3xl space-y-4">
             <Field id={inputId} label="À payer avant le" hint="Laissez vide pour retirer l'échéance." error={error} className="sm:max-w-56">
-                <input
+                <DateInput
                     id={inputId}
-                    type="date"
                     autoFocus
                     min={invoice.issue_date}
                     value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
+                    onChange={setDueDate}
                     aria-invalid={Boolean(error)}
                     aria-describedby={error ? `${inputId}_error` : undefined}
-                    className="field"
                 />
             </Field>
             <div className="flex gap-4">

@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import Amount from "@/components/amount";
 import Button from "@/components/button";
 import ClientForm from "@/components/client-form";
+import DateInput from "@/components/date-input";
 import Field from "@/components/field";
 import InvoiceItemRow, { ItemDraft } from "@/components/invoice-item-row";
 import { useClients } from "@/hooks/queries";
 import { useRefreshInvoices } from "@/hooks/use-refresh-invoices";
+import { addDays } from "@/lib/dates";
 import { isoDate } from "@/lib/format";
 import { api, getErrorMessage } from "@/services/api";
 import { useNoticeStore } from "@/store/notice-store";
@@ -18,11 +20,6 @@ const emptyItem: ItemDraft = { description: "", quantity: "1", unit_price: "" };
 
 /** Délais de paiement proposés, comptés depuis la date de la facture. */
 const DUE_SHORTCUTS = [15, 30];
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-function addDays(date: string, days: number): string {
-    return new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
-}
 
 export default function InvoiceForm() {
     const router = useRouter();
@@ -127,24 +124,20 @@ export default function InvoiceForm() {
                         />
                     </Field>
                     <Field id="issue_date" label="Date de la facture">
-                        <input
+                        <DateInput
                             id="issue_date"
-                            type="date"
                             required
-                            className="field"
                             value={issueDate}
-                            onChange={(e) => setIssueDate(e.target.value)}
+                            onChange={setIssueDate}
                         />
                     </Field>
                     <div>
                         <Field id="due_date" label="À payer avant le">
-                            <input
+                            <DateInput
                                 id="due_date"
-                                type="date"
                                 min={issueDate}
-                                className="field"
                                 value={dueDate}
-                                onChange={(e) => setDueDate(e.target.value)}
+                                onChange={setDueDate}
                             />
                         </Field>
                         <div className="flex gap-4">

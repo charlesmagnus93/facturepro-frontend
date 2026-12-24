@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Button from "@/components/button";
+import DateInput from "@/components/date-input";
 import Field from "@/components/field";
 import { useRefreshInvoices } from "@/hooks/use-refresh-invoices";
 import { formatAmount, isoDate } from "@/lib/format";
@@ -66,14 +67,12 @@ export default function PaymentForm({ invoice, onClose }: Props) {
                 />
             </Field>
             <Field id={`paid_on_${invoice.id}`} label="Reçu le">
-                <input
+                <DateInput
                     id={`paid_on_${invoice.id}`}
-                    type="date"
                     required
                     max={today}
                     value={paidOn}
-                    onChange={(e) => setPaidOn(e.target.value)}
-                    className="field"
+                    onChange={setPaidOn}
                 />
             </Field>
             <Field id={`method_${invoice.id}`} label="Moyen de paiement">

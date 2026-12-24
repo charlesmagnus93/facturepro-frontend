@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
+import FrenchValidation from "@/components/french-validation";
 import Navbar from "@/components/navbar";
 import Notice from "@/components/notice";
 import Providers from "@/components/providers";
@@ -35,6 +36,7 @@ export default function RootLayout({
                     <Navbar />
                     <main>{children}</main>
                     <Notice />
+                    <FrenchValidation />
                 </Providers>
             </body>
         </html>
