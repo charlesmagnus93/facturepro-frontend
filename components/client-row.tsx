@@ -16,6 +16,9 @@ type Props = {
     onToggle: () => void;
 };
 
+/** Partagé avec l'en-tête de la liste, pour garder les colonnes alignées. */
+export const CLIENT_COLUMNS = "md:grid-cols-[1.5fr_1fr_1fr_1fr]";
+
 export default function ClientRow({ client, owed, late, isExpanded, onToggle }: Props) {
     const queryClient = useQueryClient();
     const showNotice = useNoticeStore((state) => state.show);
@@ -37,15 +40,15 @@ export default function ClientRow({ client, owed, late, isExpanded, onToggle }: 
                 onClick={onToggle}
                 aria-expanded={isExpanded}
                 aria-controls={panelId}
-                className={`w-full text-left px-4 sm:px-5 py-3 min-h-14 grid grid-cols-[1fr_auto] md:grid-cols-[1.5fr_1fr_1fr_1fr] items-center gap-x-6 -outline-offset-2 hover:bg-brand-tint ${isExpanded ? "bg-brand-tint" : ""}`}
+                className={`w-full text-left px-4 sm:px-5 py-3 min-h-14 grid grid-cols-[1fr_auto] ${CLIENT_COLUMNS} items-center gap-x-6 -outline-offset-2 hover:bg-brand-tint ${isExpanded ? "bg-brand-tint" : ""}`}
             >
                 <span className="font-semibold min-w-0">{client.name}</span>
                 <span className="order-3 md:order-none col-span-2 md:col-span-1 text-sm text-soft">{client.phone || "Sans numéro"}</span>
                 <span className="order-4 md:order-none col-span-2 md:col-span-1 text-sm md:text-right text-late">
-                    {late > 0 && <>dont <Amount value={late} /> en retard</>}
+                    {late > 0 && <><span className="md:sr-only">En retard : </span><Amount value={late} /></>}
                 </span>
                 <span className="order-2 md:order-none text-right font-semibold">
-                    {owed > 0 ? <Amount value={owed} /> : <span className="font-normal text-soft">Rien à payer</span>}
+                    {owed > 0 ? <><span className="md:sr-only font-normal">Doit </span><Amount value={owed} /></> : <span className="font-normal text-soft">Rien à payer</span>}
                 </span>
             </button>
 

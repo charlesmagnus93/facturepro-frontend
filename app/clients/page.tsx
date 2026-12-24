@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Button from "@/components/button";
 import ClientForm from "@/components/client-form";
-import ClientRow from "@/components/client-row";
+import ClientRow, { CLIENT_COLUMNS } from "@/components/client-row";
 import Page from "@/components/page";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { useClients, useUnpaidInvoices } from "@/hooks/queries";
@@ -79,16 +79,24 @@ function ClientList() {
                 {rows.length === 0 ? (
                     <p className="p-5 text-soft">Aucun client ne porte ce nom.</p>
                 ) : (
-                    <ul className="divide-y divide-rule">
-                        {rows.map((row) => (
-                            <ClientRow
-                                key={row.client.id}
-                                {...row}
-                                isExpanded={row.client.id === expandedId}
-                                onToggle={() => setExpandedId(row.client.id === expandedId ? null : row.client.id)}
-                            />
-                        ))}
-                    </ul>
+                    <>
+                        <div aria-hidden className={`hidden md:grid ${CLIENT_COLUMNS} gap-x-6 px-5 py-2 text-sm text-soft border-b border-ink`}>
+                            <span>Client</span>
+                            <span>Téléphone</span>
+                            <span className="text-right">En retard</span>
+                            <span className="text-right">Doit en tout</span>
+                        </div>
+                        <ul className="divide-y divide-rule">
+                            {rows.map((row) => (
+                                <ClientRow
+                                    key={row.client.id}
+                                    {...row}
+                                    isExpanded={row.client.id === expandedId}
+                                    onToggle={() => setExpandedId(row.client.id === expandedId ? null : row.client.id)}
+                                />
+                            ))}
+                        </ul>
+                    </>
                 )}
             </div>
         </>
